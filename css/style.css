@@ -127,6 +127,24 @@ h1, h2, h3, p { margin: 0; }
 .level.passed { border-color: var(--ok); background: #dcfce7; }
 .level:disabled { opacity: 0.45; border-color: #9aa3c7; }
 
+/* ---------- profiles ---------- */
+.prof-btn span { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profiles { text-align: center; }
+.profiles ul { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.profiles li { display: flex; gap: 6px; }
+.profiles .icon-btn { flex: none; min-width: 46px; height: 50px; padding: 0 8px; background: #e3e7ff; border-color: #cfd5ff; color: var(--ink); }
+.profiles .icon-btn.armed { background: var(--bad); border-color: var(--bad); color: #fff; }
+.prof {
+  flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 50px; padding: 6px 16px;
+  border-radius: 16px; border: 2.5px solid #cfd5ff; background: #fff; color: var(--ink); font-weight: 700; font-size: 1.1rem; text-align: start;
+}
+.prof span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prof.now { border-color: var(--ok); background: #dcfce7; }
+.prof-form { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.prof-form input { flex: 1; min-width: 0; height: 50px; padding: 0 14px; border-radius: 16px; border: 2.5px solid var(--pri); background: #fff; color: var(--ink); }
+.prof-err { width: 100%; color: #b3261e; font-weight: 700; }
+.prof-err:empty { display: none; }
+
 /* ---------- challenge screen ---------- */
 .p-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .p-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
