@@ -3,7 +3,7 @@
 // used before there were profiles, so a player who updates the game finds their stars in it.
 const KEY = 'nekamat-hacheshbonaim-v1', LIST = 'nekamat-hacheshbonaim-profiles';
 const FIRST = { id: '', name: 'פרופיל 1' };
-const SHARED = ['mute', 'music']; // settings of the device, not of a child
+const SHARED = ['mute', 'music', 'openAll']; // settings of the device, not of a child
 const blank = () => ({ lv: {}, st: {}, intro: {}, story: false });
 const keyOf = id => (id ? `${KEY}:${id}` : KEY);
 

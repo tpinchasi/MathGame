@@ -138,6 +138,25 @@ try {
   location.hash = '#/map/space';
   await tick();
   ok($('.total').textContent.includes('⭐ 1 /'), 'first child still has the star');
+  // open all: any challenge and level, for every child, and back again
+  const visit = async hash => { location.hash = hash; await tick(); };
+  byText('.map-nav button', 'פתיחת כל השלבים').click();
+  ok(!!byText('.map-nav button', 'כל השלבים פתוחים'), 'open-all button shows that it is on');
+  await visit('#/world/frac');
+  ok($$('.node.locked').length === 0, 'open all: no locked station');
+  $$('.node button')[5].click();
+  ok($$('.level:disabled').length === 0, 'open all: every level can be chosen');
+  await visit('#/play/frac/5/3');
+  ok(!!$('.play'), 'open all: a late challenge opens at level 3');
+  await visit('#/map/space');
+  byText('.map-nav button', 'כל השלבים פתוחים').click();
+  const s2 = await import('../public/js/state.js');
+  s2.record((await import('../public/js/games.js')).findWorld('frac').challenges[5].id, 1, 5, 5, true);
+  await visit('#/world/frac');
+  ok($$('.node.locked').length === 5, 'closed again: order is back, a station with a star stays open: ' + $$('.node.locked').length);
+  await visit('#/play/frac/4/1');
+  ok(!$('.play'), 'closed again: a locked challenge does not open');
+  await visit('#/map/space');
   const saved = await import('../public/js/state.js?reload');
   ok(saved.profile().name === 'נועה' && saved.profiles().length === 2 && saved.flag('mute') === true, 'profiles survive a reload');
   $('.prof-btn').click();
@@ -146,7 +165,7 @@ try {
   ok($$('.prof').length === 2, 'delete asks first');
   del.click();
   ok($$('.prof').length === 1 && !Object.keys(localStorage).some(k => k.startsWith(OLD + ':')), 'second tap deletes the profile and its progress');
-  ok($('.total').textContent.includes('⭐ 1 /'), 'deleting the other child keeps this one');
+  ok($('.total').textContent.includes('⭐ 2 /'), 'deleting the other child keeps this one');
 } catch (e) {
   log.push('CRASH ' + e.message + '\n' + e.stack);
 }

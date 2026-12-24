@@ -13,7 +13,10 @@ const app = document.getElementById('app');
 const DEV = new URLSearchParams(location.search).has('dev');
 const chOf = g => g.worlds.flatMap(w => w.challenges);
 const sum = list => list.reduce((s, c) => s + st.level(c.id), 0);
-const unlocked = (w, i) => DEV || i === 0 || st.level(w.challenges[i - 1].id) >= 1;
+// "open all" in the menu lets a lesson go in any order
+const allOpen = () => DEV || st.flag('openAll') === true;
+// a challenge that already has a star stays open after "open all" is switched off
+const unlocked = (w, i) => allOpen() || i === 0 || st.level(w.challenges[i - 1].id) >= 1 || st.level(w.challenges[i].id) >= 1;
 const bossBeaten = w => st.level(w.challenges[w.challenges.length - 1].id) >= 1;
 const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const go = hash => (location.hash = hash);
@@ -65,6 +68,12 @@ function route() {
 function musicBtn() {
   const label = () => (st.flag('music') === false ? '🎵 מוזיקה כבויה' : '🎵 מוזיקה');
   const b = h('button', { type: 'button', class: 'btn ghost', onclick: () => { st.flag('music', st.flag('music') === false); b.textContent = label(); musicChanged(); } }, label());
+  return b;
+}
+
+function openAllBtn() {
+  const label = () => (st.flag('openAll') ? '🔓 כל השלבים פתוחים' : '🔒 פתיחת כל השלבים');
+  const b = h('button', { type: 'button', class: 'btn ghost', 'aria-pressed': String(!!st.flag('openAll')), onclick: () => { st.flag('openAll', !st.flag('openAll')); b.textContent = label(); b.setAttribute('aria-pressed', String(st.flag('openAll'))); } }, label());
   return b;
 }
 
@@ -154,7 +163,7 @@ function gradesScreen() {
           h('b', {}, g.grades),
           h('span', {}, g.name),
           h('small', {}, `⭐ ${sum(chOf(g))} / ${chOf(g).length * 3}`))))),
-    h('nav', { class: 'map-nav' }, profileBtn(), musicBtn(), muteBtn(), h('a', { class: 'btn ghost', href: '#/parents' }, 'להורים')));
+    h('nav', { class: 'map-nav' }, profileBtn(), musicBtn(), muteBtn(), openAllBtn(), h('a', { class: 'btn ghost', href: '#/parents' }, 'להורים')));
 }
 
 const storyKey = g => (g.id === 'space' ? 'story' : `story-${g.id}`);
@@ -185,6 +194,7 @@ function mapScreen(g) {
       h('a', { class: 'btn', href: `#/hub/${g.id}` }, g.hub.btn),
       musicBtn(),
       muteBtn(),
+      openAllBtn(),
       h('a', { class: 'btn ghost', href: '#/parents' }, 'להורים')));
   if (!st.flag(storyKey(g)) && !DEV) story(g);
 }
@@ -204,7 +214,7 @@ function levelPicker(w, i) {
   modal(h('div', { class: 'picker' },
     h('h3', {}, ch.title),
     h('div', { class: 'levels' }, [1, 2, 3].map(l => {
-      const open = DEV || l <= lv + 1;
+      const open = allOpen() || l <= lv + 1;
       return h('button', { type: 'button', class: 'level' + (l <= lv ? ' passed' : ''), disabled: !open, onclick: () => go(`#/play/${w.id}/${i}/${l}`) },
         h('b', {}, `רמה ${l}`), h('span', { class: 'lv-stars' }, '★'.repeat(l)), h('small', {}, l <= lv ? 'עברתם ✓' : open ? 'קדימה!' : '🔒'));
     })),
@@ -234,7 +244,7 @@ function worldScreen(g, w) {
 
 function playScreen(g, w, i, lvl) {
   const ch = w.challenges[i];
-  if (!unlocked(w, i) || (!DEV && lvl > st.level(ch.id) + 1)) return go(`#/world/${w.id}`);
+  if (!unlocked(w, i) || (!allOpen() && lvl > st.level(ch.id) + 1)) return go(`#/world/${w.id}`);
   useGame(g);
   const root = h('div', { class: 'play' }), boss = i === w.challenges.length - 1;
   music(boss ? `boss-${g.id}` : w.id);
