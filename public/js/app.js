@@ -13,7 +13,10 @@ const app = document.getElementById('app');
 const DEV = new URLSearchParams(location.search).has('dev');
 const chOf = g => g.worlds.flatMap(w => w.challenges);
 const sum = list => list.reduce((s, c) => s + st.level(c.id), 0);
-const unlocked = (w, i) => DEV || i === 0 || st.level(w.challenges[i - 1].id) >= 1;
+// "open all" in the menu lets a lesson go in any order
+const allOpen = () => DEV || st.flag('openAll') === true;
+// a challenge that already has a star stays open after "open all" is switched off
+const unlocked = (w, i) => allOpen() || i === 0 || st.level(w.challenges[i - 1].id) >= 1 || st.level(w.challenges[i].id) >= 1;
 const bossBeaten = w => st.level(w.challenges[w.challenges.length - 1].id) >= 1;
 const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const go = hash => (location.hash = hash);
@@ -68,10 +71,80 @@ function musicBtn() {
   return b;
 }
 
+function openAllBtn() {
+  const label = () => (st.flag('openAll') ? '🔓 כל השלבים פתוחים' : '🔒 פתיחת כל השלבים');
+  const b = h('button', { type: 'button', class: 'btn ghost', 'aria-pressed': String(!!st.flag('openAll')), onclick: () => { st.flag('openAll', !st.flag('openAll')); b.textContent = label(); b.setAttribute('aria-pressed', String(st.flag('openAll'))); } }, label());
+  return b;
+}
+
 function muteBtn() {
   const label = () => (st.flag('mute') ? '🔇 צלילים כבויים' : '🔊 צלילים');
   const b = h('button', { type: 'button', class: 'btn ghost', onclick: () => { st.flag('mute', !st.flag('mute')); b.textContent = label(); } }, label());
   return b;
+}
+
+// Who is playing. Opens the list of profiles, where one is chosen, added, renamed or deleted.
+const profileBtn = (cls = 'ghost') => h('button', { type: 'button', class: `btn prof-btn ${cls}`, 'aria-label': `פרופיל: ${st.profile().name}`, onclick: () => profilesModal() }, '👤 ', h('span', {}, st.profile().name));
+
+// the parents' page stays open to show the other child; everywhere else the child's own map opens
+function profileChanged() {
+  if (!location.hash.startsWith('#/parents') && location.hash.length > 2) return go('#/');
+  route();
+}
+
+function profilesModal(editing = null) {
+  const form = (label, value, btn, submit) => {
+    const input = h('input', { type: 'text', maxlength: 20, value, placeholder: label, 'aria-label': label, autocomplete: 'off', enterkeyhint: 'done' });
+    const err = h('small', { class: 'prof-err', 'aria-live': 'polite' });
+    const el = h('form', {
+      class: 'prof-form',
+      onsubmit: e => {
+        e.preventDefault();
+        if (submit(input.value)) return;
+        err.textContent = input.value.trim() ? 'כבר יש פרופיל בשם הזה' : 'צריך לכתוב שם';
+        input.focus();
+      },
+    }, input, h('button', { type: 'submit', class: 'btn primary' }, btn), err);
+    return { el, input };
+  };
+  let edit = null;
+  const rows = st.profiles().map(p => {
+    if (p.id === editing) {
+      edit = form('שם', p.name, 'שמירה', name => st.renameProfile(p.id, name) && (route(), profilesModal(), true));
+      return h('li', {}, edit.el);
+    }
+    const now = p.id === st.profile().id;
+    let armed = false;
+    const del = h('button', {
+      type: 'button', class: 'icon-btn', 'aria-label': `מחיקת ${p.name}`,
+      onclick: () => {
+        if (!armed) {
+          armed = true;
+          del.textContent = 'למחוק?';
+          del.classList.add('armed');
+          return;
+        }
+        st.removeProfile(p.id);
+        if (now) route();
+        profilesModal();
+      },
+    }, '🗑');
+    return h('li', {},
+      h('button', { type: 'button', class: 'prof' + (now ? ' now' : ''), 'aria-pressed': String(now), onclick: () => { closeModal(); if (!now) { st.useProfile(p.id); profileChanged(); } } }, h('span', {}, p.name), now ? '✓' : null),
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': `שינוי השם ${p.name}`, onclick: () => profilesModal(p.id) }, '✏️'),
+      st.profiles().length > 1 ? del : null);
+  });
+  const add = form('שם חדש', '', 'הוספה', name => st.addProfile(name) && (closeModal(), profileChanged(), true));
+  modal(h('div', { class: 'profiles' },
+    h('h3', {}, 'מי משחק?'),
+    h('ul', {}, rows),
+    editing == null ? add.el : null,
+    h('p', { class: 'tip' }, 'לכל שם נשמרת התקדמות נפרדת, במכשיר הזה בלבד.'),
+    h('button', { type: 'button', class: 'btn ghost', onclick: closeModal }, 'סגירה')));
+  if (edit) {
+    edit.input.focus();
+    edit.input.select();
+  }
 }
 
 const logo = () => h('div', { class: 'logo' }, h('span', { class: 'logo-art', html: accountant() }), h('h1', {}, 'נקמת החשבונאים'));
@@ -90,7 +163,7 @@ function gradesScreen() {
           h('b', {}, g.grades),
           h('span', {}, g.name),
           h('small', {}, `⭐ ${sum(chOf(g))} / ${chOf(g).length * 3}`))))),
-    h('nav', { class: 'map-nav' }, musicBtn(), muteBtn(), h('a', { class: 'btn ghost', href: '#/parents' }, 'להורים')));
+    h('nav', { class: 'map-nav' }, profileBtn(), musicBtn(), muteBtn(), openAllBtn(), h('a', { class: 'btn ghost', href: '#/parents' }, 'להורים')));
 }
 
 const storyKey = g => (g.id === 'space' ? 'story' : `story-${g.id}`);
@@ -110,6 +183,7 @@ function mapScreen(g) {
     h('header', { class: 'top' }, logo(), total(chOf(g))),
     h('div', { class: 'game-bar' },
       h('span', { class: 'game-chip' }, `${g.icon} ${g.name} · ${g.grades}`),
+      profileBtn('tiny'),
       h('a', { class: 'btn tiny', href: '#/grades' }, 'החלפת כיתה')),
     h('div', { class: 'galaxy' }, g.worlds.map((w, i) =>
       h('a', { class: 'planet-card', href: `#/world/${w.id}`, style: `--i:${i}` },
@@ -120,6 +194,7 @@ function mapScreen(g) {
       h('a', { class: 'btn', href: `#/hub/${g.id}` }, g.hub.btn),
       musicBtn(),
       muteBtn(),
+      openAllBtn(),
       h('a', { class: 'btn ghost', href: '#/parents' }, 'להורים')));
   if (!st.flag(storyKey(g)) && !DEV) story(g);
 }
@@ -139,7 +214,7 @@ function levelPicker(w, i) {
   modal(h('div', { class: 'picker' },
     h('h3', {}, ch.title),
     h('div', { class: 'levels' }, [1, 2, 3].map(l => {
-      const open = DEV || l <= lv + 1;
+      const open = allOpen() || l <= lv + 1;
       return h('button', { type: 'button', class: 'level' + (l <= lv ? ' passed' : ''), disabled: !open, onclick: () => go(`#/play/${w.id}/${i}/${l}`) },
         h('b', {}, `רמה ${l}`), h('span', { class: 'lv-stars' }, '★'.repeat(l)), h('small', {}, l <= lv ? 'עברתם ✓' : open ? 'קדימה!' : '🔒'));
     })),
@@ -169,7 +244,7 @@ function worldScreen(g, w) {
 
 function playScreen(g, w, i, lvl) {
   const ch = w.challenges[i];
-  if (!unlocked(w, i) || (!DEV && lvl > st.level(ch.id) + 1)) return go(`#/world/${w.id}`);
+  if (!unlocked(w, i) || (!allOpen() && lvl > st.level(ch.id) + 1)) return go(`#/world/${w.id}`);
   useGame(g);
   const root = h('div', { class: 'play' }), boss = i === w.challenges.length - 1;
   music(boss ? `boss-${g.id}` : w.id);
@@ -255,7 +330,7 @@ function parentsScreen() {
     onclick: () => {
       if (!armed) {
         armed = true;
-        resetBtn.textContent = 'בטוחים? לחיצה נוספת מוחקת את כל ההתקדמות';
+        resetBtn.textContent = `בטוחים? לחיצה נוספת מוחקת את כל ההתקדמות של ${st.profile().name}`;
         return;
       }
       st.reset();
@@ -266,6 +341,7 @@ function parentsScreen() {
   app.innerHTML = '';
   app.append(
     h('header', { class: 'top' }, back(last ? `#/map/${last.id}` : '#/grades', 'חזרה'), h('h2', {}, 'פינת הורים'), total(all)),
+    h('div', { class: 'game-bar' }, h('b', {}, `ההתקדמות של ${st.profile().name}`), h('button', { type: 'button', class: 'btn tiny', onclick: () => profilesModal() }, '👤 החלפת פרופיל')),
     h('p', { class: 'tagline' }, 'ההתקדמות נשמרת רק בדפדפן של המכשיר הזה. שורה מודגשת פירושה פחות מ־60% תשובות נכונות, וכדאי לחזק את הנושא.'),
     ...GAMES.map(g => h('details', { class: 'card pgame', open: g === last || null },
       h('summary', {}, h('h3', {}, `${g.icon} ${g.name} (${g.grades}) · ⭐ ${sum(chOf(g))} / ${chOf(g).length * 3}`)),
