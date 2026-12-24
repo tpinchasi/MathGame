@@ -2,7 +2,8 @@
 // A round is { prompt, visual?, widget, check?, answer?, hints, explain, tries?, wrongMsg? }.
 // widget is either a widget object (checked with the button) or a factory taking ctx (judges itself).
 import { h, pick, range, setText } from './util.js';
-import { sfx } from './sound.js';
+import { cheer, sfx } from './sound.js';
+import { celebrate } from './celebrate.js';
 
 export const ROUNDS = 5, PASS = 4;
 const PRAISE = ['נכון!', 'מעולה!', 'בול!', 'יפה מאוד!', 'כל הכבוד!', 'מדויק!'];
@@ -129,7 +130,8 @@ export function play(root, { ch, level, onExit, onDone, onHelp, battle }) {
 
   function win() {
     correct++;
-    sfx('ok');
+    cheer();
+    celebrate();
     if (battle) battle.hit();
     fb.className = 'feedback good';
     fb.innerHTML = `<b>${pick(PRAISE)}</b>`;
