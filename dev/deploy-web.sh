@@ -9,5 +9,5 @@ if [ -n "$(git status --porcelain -- public)" ]; then
   exit 1
 fi
 SHA=$(git subtree split --quiet --prefix=public HEAD)
-git push origin "$SHA:refs/heads/gh-pages"
+git push origin "${SHA}:refs/heads/gh-pages"
 echo "published; the site updates within a minute or two: https://tpinchasi.github.io/MathGame/"
