@@ -307,7 +307,7 @@ function hubScreen(g) {
     h('header', { class: 'top' }, back(`#/map/${g.id}`, 'חזרה למפה'), h('h2', {}, g.hub.name), total(chOf(g))),
     h('section', { class: 'card' },
       g.hubArt ? h('div', { class: 'ship-wrap', html: g.hubArt(done) })
-        : h('div', { class: 'hub-worlds' }, g.worlds.map((w, k) =>
+        : h('div', { class: 'hub-worlds' + (g.worlds.length === 6 ? ' six' : '') }, g.worlds.map((w, k) =>
           h('figure', { class: done[k] ? 'open' : null }, h('span', { html: g.worldArt(w) }), h('figcaption', {}, done[k] ? w.name : '🔒')))),
       h('p', {}, g.hubIntro(n, done.length))),
     ...g.worlds.map(w => h('section', { class: 'card' },
