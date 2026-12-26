@@ -23,9 +23,11 @@ const decor = {
 };
 
 // Freed animals (zoo): each enclosure frees 8 kinds of the animal it is named after, in the order of
-// the zoo's worlds (monkeys, elephants, penguins, zebras, owls). Emoji has one picture for most of
+// the zoo's worlds (crocodiles, monkeys, elephants, penguins, zebras, owls). Emoji has one picture for most of
 // them, so each kind gets its own name and its own background colour.
 const ANIMALS = [
+  // crocodiles and their relatives
+  ['🐊', 'תנין היאור'], ['🐊', 'תנין ים'], ['🐊', 'תנין פרסי'], ['🐊', 'תנין אמריקאי'], ['🐊', 'תנין קובני'], ['🐊', 'אליגטור'], ['🐊', 'קיימן'], ['🐊', 'גביאל'],
   // monkeys and apes
   ['🐵', 'שימפנזה'], ['🦍', 'גורילה'], ['🐒', 'אורנגאוטן'], ['🐒', 'בבון'], ['🐒', 'גיבון'], ['🐒', 'מקוק'], ['🐒', 'קוף עכביש'], ['🐒', 'קוף קפוצ׳ין'],
   // elephants
@@ -70,7 +72,7 @@ export const GAMES = [
     storyBtn: 'פותחים את השער!',
     hub: { name: 'מרכז המבקרים', btn: '🎟️ מרכז המבקרים' },
     // the boss fight: the enclosure's animal throws its favourite thing at the accountant
-    fighter: w => ({ hero: `<span class="bt-emoji">${w.icon}</span>`, shot: { zadd: '🍌', zmul: '💦', zfrac: '🐟', zgeo: '🥕', zpuz: '⭐' }[w.id] || '⭐' }),
+    fighter: w => ({ hero: `<span class="bt-emoji">${w.icon}</span>`, shot: { zcroc: '🌊', zadd: '🍌', zmul: '💦', zfrac: '🐟', zgeo: '🥕', zpuz: '⭐' }[w.id] || '⭐' }),
     prize: i => ({ art: badge(ANIMALS[i % ANIMALS.length][0], ANIMAL_BG[i % 8]), name: ANIMALS[i % ANIMALS.length][1] }),
     lockedPrize: () => badge('', '', true),
     prizeLine: name => `שחררתם חיה חדשה: ${name}! היא מחכה לכם במרכז המבקרים.`,
