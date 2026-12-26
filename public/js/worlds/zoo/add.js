@@ -552,7 +552,7 @@ const friendly = (vals, base) => {
 
 // ---------- small pictures ----------
 // part-whole bar: the whole on top, the two parts below; q marks the unknown ('W', 'a' or 'b')
-function barPic(W, a, b, q) {
+export function barPic(W, a, b, q) {
   const wa = Math.max(80, Math.min(220, Math.round((300 * a) / W))), lab = (k, v) => (q === k ? '?' : v);
   return `<div dir="ltr"><svg viewBox="0 0 320 92" class="zadd-bar"><rect x="10" y="4" width="300" height="38" rx="9" class="zadd-bw${q === 'W' ? ' q' : ''}"/><text x="160" y="31" class="zadd-bt">${lab('W', W)}</text>` +
     `<rect x="10" y="50" width="${wa}" height="38" rx="9" class="zadd-ba${q === 'a' ? ' q' : ''}"/><text x="${10 + wa / 2}" y="77" class="zadd-bt">${lab('a', a)}</text>` +

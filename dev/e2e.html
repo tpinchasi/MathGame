@@ -91,13 +91,13 @@ try {
   await tick();
   ok(document.body.dataset.theme === 'zoo' && !!$('.modal .story'), 'zoo: own look and own story');
   $('.modal .btn.primary').click();
-  ok($$('.planet-card').length === 5 && $('.total').textContent.includes('0 /'), 'zoo map: 5 worlds, no stars yet');
+  ok($$('.planet-card').length === 6 && $('.total').textContent.includes('0 /'), 'zoo map: 6 worlds, no stars yet');
   $('.planet-card').click();
   await tick();
   ok($$('.node').length === 9 && $$('.node.locked').length === 8, 'zoo world path starts locked');
   location.hash = '#/hub/zoo';
   await tick();
-  ok($$('.aliens figure').length === 40 && $$('.aliens figcaption').every(f => f.textContent === '???'), 'visitor centre: 40 animals, none freed');
+  ok($$('.aliens figure').length === 48 && $$('.aliens figcaption').every(f => f.textContent === '???'), 'visitor centre: 48 animals, none freed');
   location.hash = '';
   await tick();
   ok(document.body.dataset.theme === 'zoo' && !!$('.galaxy'), 'reopening now goes to the zoo');

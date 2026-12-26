@@ -120,6 +120,11 @@ const TUNES = {
     ['marimba', 'C5 E5 G5 E5 A5 G5 E5 . F5 A5 G5 F5 E5 D5 C5 . E5 G5 C6 G5 A5 G5 E5 D5 C5 D5 E5 G5 C5 - . .'],
     ['bass', 'C3 . G2 . C3 . G2 . F2 . C3 . G2 . G2 . C3 . G2 . A2 . E2 . F2 . G2 . C3 . . .'],
     ['kick', 'x . . . x . . .'], ['shaker', '. x . x . x . x']),
+  // crocodiles: a sneaky tiptoe along the river
+  zcroc: T(108,
+    ['pluck', 'D4 . F4 . A4 . G4 F4 D4 . F4 . E4 - . . D4 . F4 . A4 . C5 A4 G4 F4 E4 F4 D4 - . .'],
+    ['bass', 'D2 . . D2 . . A2 . D2 . . D2 A2 . . . D2 . . D2 . . F2 . G2 . A2 . D2 . . .'],
+    ['bubble', '. . . . . . D5 . . . . . . . A4 .', 0.7], ['wood', 'x . . x . . x .', 0.8], ['shaker', '. . x . . . x .']),
   // monkeys: jungle marimba and bongos
   zadd: T(124,
     ['marimba', 'G5 . B5 D6 . B5 A5 G5 E5 . G5 A5 . G5 E5 D5 G5 . B5 D6 E6 D6 B5 A5 G5 A5 B5 . A5 G5 . .'],
